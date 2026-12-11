@@ -1,17 +1,11 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { sair } from "@/app/acoes/auth";
 import { STATUS_INFO, type StatusConta, podeReservar } from "@/lib/conta";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 export const metadata = { title: "Painel | Espaço de Salas" };
-
-// Salas de exemplo até o cadastro real de salas existir.
-const SALAS = [
-  { nome: "Sala 1", descricao: "Consultório com divã e poltronas" },
-  { nome: "Sala 2", descricao: "Sala ampla para terapia em grupo" },
-  { nome: "Sala 3", descricao: "Consultório infantil com brinquedoteca" },
-];
 
 export default function PainelPage() {
   return (
@@ -57,22 +51,19 @@ async function Painel() {
           </div>
         )}
 
-        <h2 className="mt-8 text-lg font-semibold text-slate-900">Salas</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {SALAS.map((sala) => (
-            <div key={sala.nome} className="rounded-xl border border-slate-200 bg-white p-5">
-              <div className="h-24 rounded-lg bg-slate-100" />
-              <p className="mt-3 font-medium text-slate-900">{sala.nome}</p>
-              <p className="text-sm text-slate-600">{sala.descricao}</p>
-              <button
-                disabled={!liberado}
-                title={liberado ? undefined : "Disponível após a aprovação da conta"}
-                className="mt-4 w-full rounded-lg bg-teal-700 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300"
-              >
-                {liberado ? "Reservar" : "Reservar (após aprovação)"}
-              </button>
-            </div>
-          ))}
+        <div className="mt-8 rounded-xl border border-slate-200 bg-white p-6">
+          <h2 className="text-lg font-semibold text-slate-900">Calendário das salas</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            {liberado
+              ? "Veja os horários livres de cada sala e faça suas reservas."
+              : "Veja os horários livres de cada sala. Reservas liberadas após a aprovação."}
+          </p>
+          <Link
+            href="/calendario"
+            className="mt-4 inline-block rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+          >
+            {liberado ? "Ver calendário e reservar" : "Ver calendário"}
+          </Link>
         </div>
       </div>
     </main>
