@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Renova a sessão do Supabase a cada requisição e protege o painel.
+// Renova a sessão do Supabase a cada requisição e protege o painel e o calendário.
 export async function proxy(request: NextRequest) {
   let resposta = NextResponse.next({ request });
 
@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const logado = Boolean(data?.claims);
 
-  if (!logado && request.nextUrl.pathname.startsWith("/painel")) {
+  if (!logado && ["/painel", "/calendario"].some((p) => request.nextUrl.pathname.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
