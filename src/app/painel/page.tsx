@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import { sair } from "@/app/acoes/auth";
 import { STATUS_INFO, type StatusConta, podeReservar } from "@/lib/conta";
+import { criarClienteServidor } from "@/lib/supabase/server";
 
 export const metadata = { title: "Painel | Espaço de Salas" };
-
-const STATUS_VALIDOS: StatusConta[] = ["aguardando_email", "aguardando_aprovacao", "aprovada", "recusada"];
 
 // Salas de exemplo até o cadastro real de salas existir.
 const SALAS = [
@@ -13,22 +13,27 @@ const SALAS = [
   { nome: "Sala 3", descricao: "Consultório infantil com brinquedoteca" },
 ];
 
-type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
-
-export default function PainelPage({ searchParams }: Props) {
+export default function PainelPage() {
   return (
     <Suspense fallback={<main className="flex-1 bg-slate-50" />}>
-      <Painel searchParams={searchParams} />
+      <Painel />
     </Suspense>
   );
 }
 
-async function Painel({ searchParams }: Props) {
-  // Placeholder: o status virá da conta logada no Supabase. Por ora vem da URL (?status=...).
-  const { status: s } = await searchParams;
-  const status: StatusConta = STATUS_VALIDOS.includes(s as StatusConta)
-    ? (s as StatusConta)
-    : "aguardando_aprovacao";
+async function Painel() {
+  const supabase = await criarClienteServidor();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) redirect("/login");
+
+  // RLS garante que só o próprio perfil volta.
+  const { data: perfil } = await supabase
+    .from("perfis")
+    .select("nome, status, papel")
+    .eq("id", auth.claims.sub)
+    .maybeSingle();
+
+  const status: StatusConta = perfil?.status ?? "aguardando_email";
   const info = STATUS_INFO[status];
   const liberado = podeReservar(status);
 
@@ -36,8 +41,13 @@ async function Painel({ searchParams }: Props) {
     <main className="flex-1 bg-slate-50 px-4 py-10">
       <div className="mx-auto max-w-4xl">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold text-slate-900">Painel</h1>
-          <Link href="/" className="text-sm text-teal-700 hover:underline">Sair</Link>
+          <div>
+            <h1 className="text-2xl font-semibold text-slate-900">Painel</h1>
+            {perfil?.nome && <p className="text-sm text-slate-600">Olá, {perfil.nome.split(" ")[0]}</p>}
+          </div>
+          <form action={sair}>
+            <button type="submit" className="text-sm text-teal-700 hover:underline">Sair</button>
+          </form>
         </div>
 
         {!liberado && (

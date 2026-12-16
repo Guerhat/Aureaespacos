@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Áurea Espaços
 
-## Getting Started
+Site de reserva de salas para profissionais de saúde. Next.js 16 + Supabase (+ Asaas para pagamentos, depois).
 
-First, run the development server:
+## Rodar no computador
 
 ```bash
+cp .env.example .env.local   # preencha a publishable key (Supabase → Project Settings → API Keys)
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configurar o Supabase (uma vez)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Banco:** SQL Editor → New query → cole `supabase/migrations/0001_perfis.sql` → Run.
+   Cria a tabela `perfis` com RLS: cada profissional só lê o próprio perfil e não consegue
+   mudar o próprio status nem virar admin. Só admin aprova/recusa.
+2. **Código de 9 dígitos:** Authentication → Sign In / Providers → Email:
+   deixe "Confirm email" ligado e mude **Email OTP Length** para `9`.
+3. **Modelo do e-mail:** Authentication → Emails → "Confirm signup": troque o link pelo código, por exemplo:
+   ```html
+   <h2>Confirme seu e-mail</h2>
+   <p>Seu código de confirmação da Áurea Espaços é:</p>
+   <p style="font-size:28px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
+   <p>Se você não pediu este cadastro, ignore este e-mail.</p>
+   ```
+4. **URL do site:** Authentication → URL Configuration → Site URL = endereço do site (ex.: `http://localhost:3000` enquanto testa).
+5. **Admin:** depois de cadastrar a conta admin pelo site, rode `supabase/tornar-admin.sql` (com o e-mail certo) no SQL Editor.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+O envio de e-mail padrão do Supabase tem limite baixo por hora; para produção, configure SMTP próprio (Resend, `noreply@aureaespacos.com`).
 
-## Learn More
+## Fluxo da conta
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+cadastro → código de 9 dígitos por e-mail → `aguardando_aprovacao` (modo visualização) → admin aprova → `aprovada`.

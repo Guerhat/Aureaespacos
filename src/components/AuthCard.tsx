@@ -24,10 +24,14 @@ export function Field({
   label,
   name,
   type = "text",
+  autoComplete,
+  defaultValue,
 }: {
   label: string;
   name: string;
   type?: string;
+  autoComplete?: string;
+  defaultValue?: string;
 }) {
   return (
     <label className="block">
@@ -35,6 +39,8 @@ export function Field({
       <input
         name={name}
         type={type}
+        autoComplete={autoComplete}
+        defaultValue={defaultValue}
         className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
       />
     </label>
