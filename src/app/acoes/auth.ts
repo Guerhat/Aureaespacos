@@ -5,7 +5,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { CAMPOS, type DadosCadastro, type ErrosCadastro, metadadosPerfil, validarCadastro } from "@/lib/cadastro";
 import { codigoValido, TAMANHO_CODIGO } from "@/lib/conta";
 
-export type Resultado = { erro?: string; erros?: ErrosCadastro; ok?: string } | undefined;
+export type Resultado = { erro?: string; erros?: ErrosCadastro; ok?: string; email?: string } | undefined;
 
 function texto(form: FormData, campo: string): string {
   const v = form.get(campo);
@@ -77,7 +77,7 @@ export async function reenviarCodigo(_anterior: Resultado, form: FormData): Prom
 export async function entrar(_anterior: Resultado, form: FormData): Promise<Resultado> {
   const email = texto(form, "email").trim().toLowerCase();
   const senha = texto(form, "senha");
-  if (!email || !senha) return { erro: "Informe e-mail e senha." };
+  if (!email || !senha) return { erro: "Informe e-mail e senha.", email };
 
   const supabase = await criarClienteServidor();
   const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
@@ -85,7 +85,7 @@ export async function entrar(_anterior: Resultado, form: FormData): Promise<Resu
     await supabase.auth.resend({ type: "signup", email });
     redirect(`/verificar-email?email=${encodeURIComponent(email)}`);
   }
-  if (error) return { erro: traduzir(error.code, "Não foi possível entrar agora. Tente de novo.") };
+  if (error) return { erro: traduzir(error.code, "Não foi possível entrar agora. Tente de novo."), email };
 
   redirect("/painel");
 }
